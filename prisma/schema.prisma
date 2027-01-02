@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  nama           String
+  email          String   @unique
+  password       String
+  role           String   @default("user")
+  avatarInitials String
+  genres         String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  loans   Loan[]
+  reviews Review[]
+
+  @@index([role])
+}
+
+model Book {
+  id               Int      @id @default(autoincrement())
+  kode             String   @unique
+  judul            String
+  penulis          String
+  tahun            Int
+  kategori         String
+  rak              String
+  stok_total       Int
+  stok_tersedia    Int
+  cover_color      String   @default("bg-[#135C4C]")
+  cover_key        String?
+  cover_url        String?
+  cover_mime_type  String?
+  cover_size_bytes Int?
+  halaman          Int
+  bahasa           String   @default("Indonesia")
+  rating           Float    @default(0)
+  review_count     Int      @default(0)
+  status           String   @default("Tersedia")
+  sinopsis         String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  loans   Loan[]
+  reviews Review[]
+
+  @@index([kategori])
+  @@index([status])
+}
+
+model Loan {
+  id                String   @id
+  user_id           String
+  book_id           Int
+  tgl_pinjam        String
+  batas_kembali     String
+  tgl_kembali       String?  @default("")
+  status            String   @default("Menunggu Persetujuan")
+  denda             Int      @default(0)
+  sudahDiperpanjang Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [book_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([book_id])
+  @@index([status])
+}
+
+model Review {
+  id            Int      @id @default(autoincrement())
+  user_id       String
+  book_id       Int
+  peminjaman_id String?
+  rating        Int
+  komentar      String
+  tanggal       String
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [book_id], references: [id], onDelete: Cascade)
+
+  @@index([book_id])
+  @@index([user_id])
+}
+
+model Event {
+  id               Int      @id @default(autoincrement())
+  kode             String   @unique
+  judul            String
+  pembicara        String
+  tanggal          String
+  waktu            String
+  lokasi           String
+  kategori         String
+  kuota            Int
+  terdaftar        Int      @default(0)
+  peserta          String[] @default([])
+  status           String   @default("Akan Datang")
+  deskripsi        String
+  deskripsiSingkat String
+  cover_color      String   @default("bg-[#145347]")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([status])
+  @@index([kategori])
+}
