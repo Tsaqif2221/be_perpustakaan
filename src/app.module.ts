@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { ObjectStorageModule } from './common/storage/object-storage.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { AiModule } from './ai/ai.module';
+import { BooksModule } from './books/books.module';
+import { ReviewsModule } from './reviews/reviews.module';
 
 @Module({
   imports: [
@@ -12,6 +14,8 @@ import { AiModule } from './ai/ai.module';
     PrismaModule,
     ObjectStorageModule,
     AiModule,
+    BooksModule,
+    ReviewsModule,
   ],
 })
 export class AppModule {}
